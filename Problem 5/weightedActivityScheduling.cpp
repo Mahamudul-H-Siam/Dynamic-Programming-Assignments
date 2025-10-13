@@ -1,78 +1,77 @@
 #include <iostream>
-#include <vector>
 #include <algorithm>
 using namespace std;
 
-struct Activity {
-    int s;
-    int e; 
-    int v;
-    int id; 
+const int MAX = 100;
+struct Activity
+{
+    int s, e, v;
 };
 
-int weightedActivity(int n, vector<Activity> &a) {
-    if (n == 0) return 0;
+int dp[MAX][MAX];
+Activity acts[MAX];
+int n;
+bool compatible(int a, int b)
+{
+    return acts[a].e <= acts[b].s;
+}
 
-    sort(a.begin(), a.end(), [](const Activity &A, const Activity &B) {
-        if (A.e != B.e) return A.e < B.e;
-        return A.s < B.s;
-    });
-
-    vector<int> dp(n, 0);
-    dp[0] = a[0].v;
-
-    for (int i = 1; i < n; ++i) {
-        int includeValue = a[i].v;
-
-        int j = i - 1;
-        while (j >= 0 && a[j].e > a[i].s) --j;
-
-        if (j != -1) includeValue += dp[j];
-
-        int excludeValue = dp[i-1];
-
-        dp[i] = max(includeValue, excludeValue);
+int weightedActivitySimple()
+{
+    for (int i = 0; i < n; i++)
+    {
+        for (int j = 0; j < n; j++)
+        {
+            dp[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < n; i++)
+    {
+        dp[i][i] = acts[i].v;
     }
 
-    vector<int> chosen;
-    int i = n - 1;
-    while (i >= 0) {
-        int includeValue = a[i].v;
-        int j = i - 1;
-        while (j >= 0 && a[j].e > a[i].s) --j;
-        if (j != -1) includeValue += dp[j];
-
-        int excludeValue = (i - 1 >= 0) ? dp[i-1] : 0;
-
-        if (includeValue > excludeValue) {
-            chosen.push_back(a[i].id);
-            i = j;
-        } else {
-            --i;
+    for (int len = 2; len <= n; len++)
+    {
+        for (int i = 0; i + len - 1 < n; i++)
+        {
+            int j = i + len - 1;
+            int best = dp[i][j - 1];
+            int take = acts[j].v;
+            int k = -1;
+            for (int x = j - 1; x >= i; x--)
+            {
+                if (compatible(x, j))
+                {
+                    k = x;
+                    break;
+                }
+            }
+            if (k != -1)
+                take += dp[i][k];
+            dp[i][j] = max(best, take);
         }
     }
 
-    reverse(chosen.begin(), chosen.end());
-
-    cout << "Maximum total value = " << dp[n-1] << '\n';
-    cout << "Chosen activity ids (in chronological order):";
-    for (int id : chosen) cout << ' ' << id;
-    cout << '\n';
-
-    return dp[n-1];
+    return dp[0][n - 1];
 }
 
-int main() {
-    vector<Activity> a = {
-        {1, 3, 5, 1},
-        {2, 5, 6, 2},
-        {4, 6, 5, 3},
-        {6, 7, 4, 4},
-        {5, 8, 11,5},
-        {7, 9, 2, 6}
-    };
+int main()
+{
 
-    int n = (int)a.size();
-    weightedActivity(n, a);
+    n = 6;
+    acts[0] = {1, 3, 5};
+    acts[1] = {2, 5, 6};
+    acts[2] = {4, 6, 5};
+    acts[3] = {6, 7, 4};
+    acts[4] = {5, 8, 11};
+    acts[5] = {7, 9, 2};
+
+    sort(acts, acts + n, [](const Activity &a, const Activity &b)
+         {
+        if (a.e != b.e) return a.e < b.e;
+        return a.s < b.s; });
+
+    int result = weightedActivitySimple();
+    cout << "Maximum total profit = " << result << '\n';
     return 0;
 }
