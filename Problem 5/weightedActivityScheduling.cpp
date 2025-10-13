@@ -67,9 +67,11 @@ int main()
     acts[5] = {7, 9, 2};
 
     sort(acts, acts + n, [](const Activity &a, const Activity &b)
-         {
-        if (a.e != b.e) return a.e < b.e;
-        return a.s < b.s; });
+        {
+        if (a.e != b.e)
+            return a.e < b.e;
+        return a.s < b.s;
+    });
 
     int result = weightedActivitySimple();
     cout << "Maximum total profit = " << result << '\n';
